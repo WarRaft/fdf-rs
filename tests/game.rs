@@ -27,13 +27,21 @@ fn the_games_files_parse() {
         return;
     }
     let mut statements = 0;
+    let mut declared = std::collections::HashSet::new();
+    let mut required = Vec::new();
     for path in &all {
         let src = std::fs::read_to_string(path).unwrap();
         let doc = fdf_rs::parse(&src);
         assert_eq!(doc.errors, vec![], "{}", path.display());
         statements += doc.walk().len();
+        declared.extend(fdf_rs::symbols(&doc).into_iter().filter(|o| o.declaration).map(|o| o.name));
+        required.extend(fdf_rs::required(&doc).into_iter().map(|n| (path.clone(), n)));
         // Every line that isn't blank or a comment gets a color.
         assert!(!fdf_rs::encoded_semantic_tokens(&src).is_empty());
     }
-    eprintln!("{} files, {statements} statements", all.len());
+    // Every `INHERITS "Template"` names a frame of the game's files.
+    let missing: Vec<String> =
+        required.iter().filter(|(_, n)| !declared.contains(&n.text)).map(|(p, n)| format!("{}:{}: {}", p.display(), n.span.start_line, n.text)).collect();
+    assert_eq!(missing, Vec::<String>::new());
+    eprintln!("{} files, {statements} statements, {} names, {} inherited", all.len(), declared.len(), required.len());
 }

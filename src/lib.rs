@@ -17,12 +17,14 @@
 pub mod ast;
 pub mod html;
 pub mod lexer;
+pub mod names;
 pub mod parser;
 pub mod printer;
 pub mod semantic;
 
 pub use ast::{Block, ColumnEncoding, Document, ParseError, Span, Statement, Value, ValueKind};
 pub use html::render_html;
+pub use names::{Named, paths, required, symbols};
 pub use parser::parse;
 pub use printer::{render_dot, render_tree};
 pub use semantic::{encoded_semantic_tokens, semantic_tokens};

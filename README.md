@@ -51,6 +51,32 @@ statements (`tests/game.rs`, which reads them from
 `../War3.mpq/extract/UI/FrameDef` or `FDF_GAME_DIR`, and is skipped
 without them).
 
+## Names
+
+What a file declares and what its strings name come from the shape of
+its statements too (`names.rs`), never from their names:
+
+- **A block declares a frame**: the last string of its header before
+  the first bare word. `Frame "BACKDROP" "Name" INHERITS "Template" {`
+  declares `Name` (`"BACKDROP"` before it says what it is: no name);
+  `Texture "Icon" {` declares `Icon`; `Texture {` nothing.
+- **A table declares keys**: a block at the top of a file with no values
+  of its own (`StringList {`) declares its entries' names (`ACCEPT
+  "Accept",` declares `ACCEPT`); their strings are text.
+- **Every other string refers** to what's declared by its text. After a
+  bare word in a block's header it must (`INHERITS "Template"`:
+  `required`); anywhere else it may (`SetPoint TOPLEFT, "Parent", ...`,
+  `ControlBackdrop "Name"`, `Text "ACCEPT"`), and a string naming nothing
+  is just a string.
+- **A string with a file's extension is a path** (`paths`):
+  `"UI\FrameDef\UI\EscMenuTemplates.fdf"`, `"Textures\Black32.blp"`.
+
+`symbols` gives them as `parser_rs::Occurrence`s in `Scope::Data`
+(a string's occurrence is its text, inside the quotes; a declaration's
+`namespace` is the frame it's in, for the outline). On the game's files:
+3200 names; every one of the 1564 `INHERITS` names a frame of the game's
+files (`tests/game.rs`).
+
 ## Parser status
 
 - **Lexer:** the shared one (`lexer::SPEC`: no keywords, `raw_strings`,
@@ -64,8 +90,11 @@ without them).
   a block `keyword`, without one `property`; strings `string`, numbers
   `number`, names among the values `enumMember`, braces `operator`,
   comments `comment`.
-- Not yet: lint (an unknown frame type, an `INHERITS` of a frame not
-  defined), `IncludeFile` and `INHERITS` as links, an outline.
+- **Names** (`names.rs`): see above. The editor (`wc3-rs`) builds go to
+  definition, references, hover, the outline, rename, completion, links
+  and `unknown-name` on them.
+- Not yet: JASS's strings that name frames (`BlzCreateFrame("Name",
+  ...)`) linked to them; `.toc` files.
 
 ## CLI
 
