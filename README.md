@@ -93,8 +93,10 @@ files (`tests/game.rs`).
 - **Names** (`names.rs`): see above. The editor (`wc3-rs`) builds go to
   definition, references, hover, the outline, rename, completion, links
   and `unknown-name` on them.
-- Not yet: JASS's strings that name frames (`BlzCreateFrame("Name",
-  ...)`) linked to them; `.toc` files.
+- JASS's strings that name frames (`BlzCreateFrame("Name", ...)`): the
+  editor links them (`wc3-rs`, a string passed to a function returning
+  a `framehandle`).
+- Not yet: `.toc` files; Lua's, Zinc's, AngelScript's strings.
 
 ## CLI
 
