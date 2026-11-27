@@ -1,0 +1,17 @@
+[package]
+name = "fdf-rs"
+version = "0.1.0"
+edition = "2024"
+description = "A parser and semantic highlighter for FDF (Frame Definition Files, UI\\FrameDef\\*.fdf), Warcraft III's UI layouts"
+license = "CC0-1.0"
+
+[[bin]]
+name = "fdf-rs"
+path = "src/main.rs"
+
+[lib]
+name = "fdf_rs"
+path = "src/lib.rs"
+
+[dependencies]
+parser-rs = { path = "../parser-rs" }
