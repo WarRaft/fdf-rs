@@ -17,3 +17,11 @@ fn the_last_line_without_a_break() {
     // Spaces after the last break are no line of it.
     assert!(lint(&parse("A.fdf\n  ")).is_empty());
 }
+
+#[test]
+fn a_lone_carriage_return_ends_a_line() {
+    let toc = parse("A.fdf\rB.fdf\r");
+    let lines: Vec<usize> = toc.files.iter().map(|f| f.span.start_line).collect();
+    assert_eq!(lines, [1, 2]);
+    assert!(toc.unterminated.is_none());
+}

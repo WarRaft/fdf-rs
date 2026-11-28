@@ -22,8 +22,7 @@ pub struct Toc {
 pub fn parse(src: &str) -> Toc {
     let src = src.strip_prefix('\u{FEFF}').unwrap_or(src);
     let mut toc = Toc::default();
-    for (i, raw) in src.split('\n').enumerate() {
-        let line = raw.strip_suffix('\r').unwrap_or(raw);
+    for (i, line) in parser_rs::lines::split(src).enumerate() {
         let text = line.trim();
         if text.is_empty() {
             continue;
@@ -32,8 +31,8 @@ pub fn parse(src: &str) -> Toc {
         let span = Span::new(i + 1, start, i + 1, start + text.chars().count());
         toc.files.push(Named { text: text.to_string(), span });
     }
-    if !src.ends_with('\n') {
-        toc.unterminated = toc.files.last().filter(|f| f.span.start_line == src.split('\n').count()).map(|f| f.span);
+    if !src.ends_with(parser_rs::lines::is_break) {
+        toc.unterminated = toc.files.last().filter(|f| f.span.start_line == parser_rs::lines::line_count(src)).map(|f| f.span);
     }
     toc
 }
