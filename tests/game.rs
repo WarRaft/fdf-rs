@@ -43,5 +43,12 @@ fn the_games_files_parse() {
     let missing: Vec<String> =
         required.iter().filter(|(_, n)| !declared.contains(&n.text)).map(|(p, n)| format!("{}:{}: {}", p.display(), n.span.start_line, n.text)).collect();
     assert_eq!(missing, Vec::<String>::new());
-    eprintln!("{} files, {statements} statements, {} names, {} inherited", all.len(), declared.len(), required.len());
+    // The game's list: each line one of its files, the last one read.
+    let toc = fdf_rs::toc::parse(&std::fs::read_to_string(dir.join("FrameDef.toc")).unwrap());
+    let top = dir.parent().and_then(Path::parent).expect("UI\\FrameDef's top");
+    let lower = |p: &Path| p.to_string_lossy().replace('\\', "/").to_lowercase();
+    let unlisted: Vec<&str> = toc.files.iter().map(|f| f.text.as_str()).filter(|f| !all.iter().any(|p| lower(p) == lower(&top.join(f.replace('\\', "/"))))).collect();
+    assert_eq!(unlisted, Vec::<&str>::new());
+    assert!(fdf_rs::toc::lint(&toc).is_empty());
+    eprintln!("{} files, {statements} statements, {} names, {} inherited, {} listed", all.len(), declared.len(), required.len(), toc.files.len());
 }

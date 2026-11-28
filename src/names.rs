@@ -131,7 +131,9 @@ pub fn paths(doc: &Document) -> Vec<Named> {
         .collect()
 }
 
-fn is_path(text: &str) -> bool {
+/// Does `text` read as a file's path: a name with an extension (letters
+/// and digits, one to four), no spaces?
+pub fn is_path(text: &str) -> bool {
     let file = text.rsplit(['\\', '/']).next().unwrap_or(text);
     let Some((stem, ext)) = file.rsplit_once('.') else { return false };
     !stem.is_empty()

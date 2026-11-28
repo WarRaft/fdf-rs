@@ -21,6 +21,7 @@ pub mod names;
 pub mod parser;
 pub mod printer;
 pub mod semantic;
+pub mod toc;
 
 pub use ast::{Block, ColumnEncoding, Document, ParseError, Span, Statement, Value, ValueKind};
 pub use html::render_html;

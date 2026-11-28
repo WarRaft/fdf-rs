@@ -75,7 +75,9 @@ its statements too (`names.rs`), never from their names:
 (a string's occurrence is its text, inside the quotes; a declaration's
 `namespace` is the frame it's in, for the outline). On the game's files:
 3200 names; every one of the 1564 `INHERITS` names a frame of the game's
-files (`tests/game.rs`).
+files, and each of `FrameDef.toc`'s 73 lines one of its files
+(`tests/game.rs`). A map's own (Diablo 3 Reforged's three `.toc`s and
+their `.fdf`s) parse alike.
 
 ## Parser status
 
@@ -93,10 +95,12 @@ files (`tests/game.rs`).
 - **Names** (`names.rs`): see above. The editor (`wc3-rs`) builds go to
   definition, references, hover, the outline, rename, completion, links
   and `unknown-name` on them.
-- JASS's strings that name frames (`BlzCreateFrame("Name", ...)`): the
-  editor links them (`wc3-rs`, a string passed to a function returning
-  a `framehandle`).
-- Not yet: `.toc` files; Lua's, Zinc's, AngelScript's strings.
+- Code's strings that name frames (`BlzCreateFrame("Name", ...)`, in any
+  language): the editor links them softly, by their text (`wc3-rs`).
+- **Lists** (`toc.rs`): a `.toc`, a path a line, blank lines skipped;
+  `toc::lint` warns of a last line without a line break after it, which
+  the game doesn't read (`toc-last-line`; the game's own `FrameDef.toc`,
+  73 files, and the maps' end with one). Colored as strings.
 
 ## CLI
 
