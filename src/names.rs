@@ -53,6 +53,7 @@ fn occurrence(name: &str, span: Span, kind: SymbolKind, declaration: bool, paren
         scope: Scope::Data,
         namespace: parent.to_string(),
         qualifier: None,
+        public: None,
     }
 }
 
