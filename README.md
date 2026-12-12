@@ -17,7 +17,9 @@ links and `unknown-name` on `names.rs`.
 - **Build / test:** `cargo test`; `tests/game.rs` reads the game's files
   from `../War3.mpq/extract/UI/FrameDef` or `FDF_GAME_DIR` (skipped
   without): 84 files, 10565 statements, no errors; 3200 names; all 1564
-  `INHERITS` resolve; all 73 `FrameDef.toc` lines name a file. Diablo 3
+  `INHERITS` resolve; all 73 `FrameDef.toc` lines name a file. With
+  `FDF_GAME_DUMP` (wc3-run's `fdf` dump of what Game.dll 1.26a reads),
+  the game's reading and ours are the same in all 76 files it reads. Diablo 3
   Reforged's `.toc`s and `.fdf`s parse alike.
 - **CLI:** `fdf-rs <file.fdf>...` (problems); `--ast`, `--dot`, `--html`
   (a viewer page).

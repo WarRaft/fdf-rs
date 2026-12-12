@@ -52,3 +52,92 @@ fn the_games_files_parse() {
     assert!(fdf_rs::toc::lint(&toc).is_empty());
     eprintln!("{} files, {statements} statements, {} names, {} inherited, {} listed", all.len(), declared.len(), required.len(), toc.files.len());
 }
+
+/// One line of the game's dump or of ours, as tokens to compare: `,`
+/// dropped (where the game's statements end, it reads them as we do when
+/// the rest is the same), numbers as the f32 the game keeps.
+fn normal(line: &str) -> String {
+    let mut out = Vec::new();
+    let mut rest = line.trim();
+    while !rest.is_empty() {
+        let token = if let Some(s) = rest.strip_prefix('"') {
+            let end = s.find('"').map_or(s.len(), |e| e + 1);
+            let (t, r) = rest.split_at(end + 1);
+            rest = r;
+            t.to_string()
+        } else {
+            let end = rest.find([' ', ',']).unwrap_or(rest.len()).max(1);
+            let (t, r) = rest.split_at(end);
+            rest = r;
+            t.parse::<f32>().map_or(t.to_string(), |n| n.to_string())
+        };
+        rest = rest.trim_start();
+        if token != "," {
+            out.push(token);
+        }
+    }
+    out.join(" ")
+}
+
+fn ours(items: &[fdf_rs::Statement], out: &mut Vec<String>) {
+    for s in items {
+        let mut line = vec![s.name.clone()];
+        for v in &s.values {
+            line.push(match &v.kind {
+                fdf_rs::ValueKind::Str(t) => format!("\"{t}\""),
+                fdf_rs::ValueKind::Number(n) => (*n as f32).to_string(),
+                fdf_rs::ValueKind::Name(n) => n.clone(),
+            });
+        }
+        if let Some(b) = &s.block {
+            line.push("{".into());
+            out.push(line.join(" "));
+            ours(&b.items, out);
+            out.push("}".into());
+        } else {
+            out.push(line.join(" "));
+        }
+    }
+}
+
+/// What the game reads of each of its files (`wc3-run fdf` with
+/// `WC3RUN_FDF_DUMP=1`, its output where `FDF_GAME_DUMP` says, the files
+/// it read extracted where `FDF_GAME_DIR` says) is what we parse of them.
+#[test]
+fn the_game_reads_what_we_parse() {
+    let (Ok(dump), Ok(dir)) = (std::env::var("FDF_GAME_DUMP"), std::env::var("FDF_GAME_DIR")) else {
+        eprintln!("FDF_GAME_DUMP and FDF_GAME_DIR not set: skipped");
+        return;
+    };
+    let dump = std::fs::read_to_string(dump).unwrap();
+    // UI\FrameDef's top: the files are named from it.
+    let top = Path::new(&dir).parent().and_then(Path::parent).unwrap().to_path_buf();
+    let mut files: Vec<(String, Vec<String>)> = Vec::new();
+    let mut open: Vec<usize> = Vec::new();
+    for line in dump.lines() {
+        if let Some(name) = line.strip_prefix("// file ") {
+            open.push(files.len());
+            files.push((name.to_string(), Vec::new()));
+        } else if line == "// end of file" {
+            open.pop();
+        } else if let Some(&f) = open.last() {
+            assert!(!line.trim_start().starts_with("//"), "the game said: {line}");
+            files[f].1.push(normal(line));
+        }
+    }
+    assert_eq!(files.len(), 76);
+    let mut differ = Vec::new();
+    for (name, game) in &files {
+        let path = top.join(name.replace('\\', "/"));
+        let src = std::fs::read(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let doc = fdf_rs::parse(&String::from_utf8_lossy(&src));
+        let mut mine = Vec::new();
+        ours(&doc.items, &mut mine);
+        let mine: Vec<String> = mine.iter().map(|l| normal(l)).collect();
+        if let Some(i) = (0..game.len().max(mine.len())).find(|&i| game.get(i) != mine.get(i)) {
+            differ.push(format!("{name}: line {i}: game {:?}, ours {:?}", game.get(i), mine.get(i)));
+        }
+    }
+    assert_eq!(differ, Vec::<String>::new());
+    eprintln!("{} files read the same", files.len());
+}
